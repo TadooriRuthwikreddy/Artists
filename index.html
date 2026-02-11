@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeRefine AI - Neon Edition</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<style>
+    body {
+        font-family: 'Consolas', monospace;
+        background: #000;
+        overflow: hidden;
+    }
+
+    /* Neon grid background */
+    body::before {
+        content: "";
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        background-image:
+            linear-gradient(rgba(0,255,100,0.1) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,255,100,0.1) 1px, transparent 1px);
+        background-size: 40px 40px;
+        z-index: -1;
+    }
+
+    /* Neon glow */
+    .neon-border {
+        border: 2px solid #00ff88;
+        box-shadow: 0 0 10px #00ff88, 0 0 20px #00ff44 inset;
+    }
+
+    .neon-text {
+        color: #00ff88;
+        text-shadow: 0 0 8px #00ff88;
+    }
+
+    /* Angled panels */
+    .angled {
+        clip-path: polygon(0 0, 100% 0, 95% 100%, 0% 100%);
+    }
+
+    textarea {
+        background: #050505;
+        color: #00ff88;
+    }
+
+    textarea:focus {
+        outline: none;
+    }
+
+    select, button {
+        background: black;
+        color: #00ff88;
+        border: 2px solid #00ff88;
+        transition: 0.3s;
+    }
+
+    select:hover, button:hover {
+        background: #00ff88;
+        color: black;
+        box-shadow: 0 0 15px #00ff88;
+    }
+
+</style>
+</head>
+
+<body class="h-screen flex flex-col text-green-400">
+
+<!-- NAVBAR -->
+<nav class="flex justify-between items-center px-8 py-4 border-b border-green-500 neon-border">
+
+    <div class="text-2xl font-bold neon-text tracking-widest">
+        ⚡ CODE REFINE AI
+    </div>
+
+    <div class="flex gap-4 items-center">
+
+        <select id="mode" class="px-4 py-2 angled">
+            <option value="review">BUG SCAN</option>
+            <option value="optimize">SPEED BOOST</option>
+            <option value="security">SECURITY AUDIT</option>
+            <option value="explain">CODE EXPLAIN</option>
+            <option value="complexity">COMPLEXITY</option>
+            <option value="full_analysis">FULL SYSTEM SCAN</option>
+        </select>
+
+        <button onclick="analyzeCode()" class="px-6 py-2 angled font-bold tracking-wider">
+            ▶ EXECUTE
+        </button>
+
+    </div>
+
+</nav>
+
+<!-- MAIN -->
+<div class="flex flex-1 p-6 gap-6">
+
+    <!-- CODE PANEL -->
+    <div class="w-1/2 flex flex-col neon-border angled">
+
+        <div class="px-4 py-2 border-b border-green-500 neon-text">
+            SOURCE TERMINAL
+        </div>
+
+        <textarea id="codeInput"
+            class="flex-1 p-4 text-sm"
+            placeholder="// Insert target code here..."></textarea>
+
+    </div>
+
+    <!-- OUTPUT PANEL -->
+    <div class="w-1/2 flex flex-col neon-border angled">
+
+        <div class="px-4 py-2 border-b border-green-500 flex justify-between neon-text">
+            <span>AI CORE OUTPUT</span>
+            <span id="status" class="hidden animate-pulse">PROCESSING...</span>
+        </div>
+
+        <div id="outputArea"
+            class="flex-1 p-6 overflow-auto text-green-300">
+            <div class="text-center mt-20 text-green-700">
+                Awaiting execution...
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+async function analyzeCode() {
+
+    const code = document.getElementById('codeInput').value;
+    const mode = document.getElementById('mode').value;
+    const outputArea = document.getElementById('outputArea');
+    const statusLabel = document.getElementById('status');
+
+    if (!code.trim()) {
+        alert("Insert code before execution.");
+        return;
+    }
+
+    statusLabel.classList.remove('hidden');
+    outputArea.innerHTML =
+        '<div class="text-center mt-20 neon-text animate-pulse">AI ENGINE RUNNING...</div>';
+
+    try {
+
+        const response = await fetch('http://127.0.0.1:8000/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                code: code,
+                mode: mode,
+                language: "auto"
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.analysis) {
+            outputArea.innerHTML =
+                "<pre>" + JSON.stringify(data.analysis, null, 2) + "</pre>";
+        } else {
+            outputArea.innerHTML =
+                "<span style='color:red'>ERROR: No AI response.</span>";
+        }
+
+    } catch (error) {
+
+        outputArea.innerHTML = `
+            <div style="color:red;">
+                CONNECTION FAILURE.<br>
+                CHECK BACKEND SERVER.
+            </div>
+        `;
+    }
+
+    statusLabel.classList.add('hidden');
+}
+</script>
+
+</body>
+</html>
